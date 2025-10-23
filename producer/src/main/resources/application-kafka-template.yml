@@ -1,0 +1,32 @@
+spring:                                     # Root configuration section for all Spring Boot properties
+  application:
+    name: producer                          # Logical name of the application (used for identification/logging)
+
+  kafka:                                    # Main configuration section for Kafka integration
+    producer:                               # Producer-specific Kafka settings
+
+      # --- Kafka Broker Connection ---
+      bootstrap-servers: localhost:9092     # Address of the Kafka broker (where messages are sent)
+      # If you have a cluster, list multiple brokers separated by commas.
+
+      # --- Serializers ---
+      # Serializer for the message key ? converts keys from String objects into byte arrays.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # Serializer for the message value ? converts Java objects into JSON before sending them to Kafka.
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+      # --- Additional JSON Serializer Properties ---
+      properties:
+        # By default, JsonSerializer adds a special header containing the Java class type of the object.
+        # Setting this to false disables that behavior.
+        # Why disable it?
+        # ? Because your consumer already knows the expected class type (RiderLocation),
+        #   so you don?t need the extra header.
+        # ? Also prevents issues when different apps use different package names for the same object.
+        spring.json.add.type.headers: false
+
+  cloud:
+    function:
+      definition: uppercase
+    function.web.path: /uppercase

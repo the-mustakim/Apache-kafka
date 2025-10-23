@@ -1,0 +1,27 @@
+spring:                                     # Root namespace for all Spring Boot-related configurations
+
+  application:
+    name: producer                          # Logical name of the Spring Boot application (used for identification in logs, metrics, etc.)
+
+  cloud:                                    # Spring Cloud configuration root (used for cloud-based integrations and messaging)
+    function:
+      definition: sendRiderLocation;sendRiderStatus         # Defines the name of the Spring Cloud Function bean to be used (maps to a Java function)
+
+    stream:                                 # Configuration related to Spring Cloud Stream (used for message-driven microservices)
+      function:
+        definition: sendRiderLocation;sendRiderStatus        # Re-declares the same function for stream binding (links the function to the messaging system)
+
+      bindings:                             # Defines how input/output channels of the function are bound to messaging destinations
+        sendRiderLocation-out-0:            # Output binding for the function "sendRiderLocation" (index 0 indicates the first output)
+          destination: my-topic         # The Kafka topic name where messages will be sent
+          content-type: application/json    # Specifies the serialization format of the message payload (JSON in this case)
+        sendRiderStatus-out-0:
+          destination: new-topic
+          content-type: text/plain
+
+      poller:                               # For fixed delay of 5 seconds for sending message to Kafka broker
+         fixed-delay: 2000
+
+      kafka:                                # Kafka-specific configuration under Spring Cloud Stream
+        binder:
+          brokers: localhost:9092             # Address of the Kafka broker (hostname:port) that the producer will connect to

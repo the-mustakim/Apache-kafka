@@ -1,0 +1,34 @@
+spring:                                  # Root Spring Boot configuration section
+  application:
+    name: consumer                       # Logical name of your application (for logging, metrics, etc.)
+
+  kafka:                                 # Main configuration section for Kafka integration
+    consumer:                            # Kafka consumer-specific settings
+      bootstrap-servers: localhost:9092  # Address of the Kafka broker your consumer connects to
+
+      # --- Key Deserializer ---
+      # The key of each Kafka message will be deserialized using StringDeserializer,
+      # since you likely send String keys (like message IDs, user IDs, etc.).
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # --- Value Deserializer ---
+      # The value (actual message body) will be deserialized by ErrorHandlingDeserializer.
+      # This wrapper catches deserialization errors instead of crashing the consumer.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      properties:                        # Extra configuration properties for Kafka consumer
+        # Delegate deserializer used by ErrorHandlingDeserializer to actually deserialize your message.
+        # Here, JsonDeserializer converts JSON messages into Java objects.
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+
+        # Defines which Java packages are trusted when deserializing JSON into objects.
+        # "*" means "trust all packages" (useful in dev, but in production restrict to your own package for safety).
+        spring.json.trusted.packages: "*"
+
+        # Specifies the default Java type for deserialized JSON messages.
+        # If a message doesn’t specify its type header, it will be deserialized into this class.
+        spring.json.value.default.type: com.demo.consumer.RiderLocation
+
+# --- Server Configuration ---
+server:
+  port: 8081                             # The port where your Spring Boot consumer service runs (localhost:8081)

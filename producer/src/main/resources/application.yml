@@ -1,0 +1,6 @@
+spring:                                     # Root configuration section for all Spring Boot properties
+  application:
+    name: producer                          # Logical name of the application (used for identification/logging)
+
+  profiles:
+    active: spring-cloud-streams  # default active profile

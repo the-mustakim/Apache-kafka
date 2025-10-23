@@ -1,0 +1,23 @@
+spring:                                  # Root configuration for Spring Boot
+  application:
+    name: consumer                       # Application name used for logging, metrics, and identification
+
+  cloud:
+    function:
+      definition: processRiderLocation;processRiderStatus
+
+    stream:                              # Spring Cloud Stream configuration for messaging
+      function:
+        definition: processRiderLocation;processRiderStatus   # Defines the functional bean (Consumer/Function/Supplier) to be bound to messaging destinations
+      bindings:
+        processRiderLocation-in-0:        # Input binding for the function 'processRiderLocation'
+          destination: my-topic       # Kafka topic name from which messages will be consumed
+          group: rider-location-grp
+        processRiderStatus-in-0:
+          destination: new-topic
+      kafka:
+        binder:
+          brokers: localhost:9092         # Address of the Kafka broker (localhost on port 9092)
+
+server:
+  port: 8082                              # HTTP server port on which this Spring Boot application will run
